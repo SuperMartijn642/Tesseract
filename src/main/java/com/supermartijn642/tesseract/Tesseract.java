@@ -24,7 +24,7 @@ import org.apache.logging.log4j.Logger;
 /**
  * Created 3/19/2020 by SuperMartijn642
  */
-@Mod(modid = "@mod_id@", name = "@mod_name@", version = "@mod_version@", dependencies = "required-after:forge@@forge_dependency@;required-after:supermartijn642corelib@@core_library_dependency@;required-after:supermartijn642configlib@@config_library_dependency@")
+@Mod(modid = Tags.MOD_ID, name = Tags.MOD_NAME, version = Tags.MOD_VERSION, dependencies = "required-after:forge@" + Tags.FORGE_DEPENDENCY + ";required-after:supermartijn642corelib@" + Tags.CORE_LIBRARY_DEPENDENCY + ";required-after:supermartijn642configlib@" + Tags.CONFIG_LIBRARY_DEPENDENCY)
 public class Tesseract {
 
     public static final PacketChannel CHANNEL = PacketChannel.create("tesseract");
