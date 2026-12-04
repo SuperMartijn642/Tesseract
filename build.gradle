@@ -1,12 +1,14 @@
 plugins {
-    id "com.supermartijn642.mod-dev.fabric" version "1.1.0"
+    id "com.supermartijn642.mod-dev.fabric" version "1.1.1-mc26.4"
 }
 
 dependencies {
     // Core library
-    implementation "curse.maven:supermartijn642s-core-lib-454372:${core_library_file}"
+//    implementation "curse.maven:supermartijn642s-core-lib-454372:${core_library_file}"
+    implementation "com.supermartijn642:supermartijn642corelib:1.1.26-fabric-mc26.4"
     // Config library
-    implementation "curse.maven:supermartijn642s-config-lib-438332:${config_library_file}"
+//    implementation "curse.maven:supermartijn642s-config-lib-438332:${config_library_file}"
+    implementation "com.supermartijn642:supermartijn642configlib:1.1.8-fabric-mc26.4"
 
     // Team Reborn Energy API
     include api("teamreborn:energy:${team_reborn_energy_version}") {
@@ -16,6 +18,6 @@ dependencies {
     compileOnly "curse.maven:jade-324717:${jade_file}"
     // WTHIT
     compileOnly "curse.maven:wthit-440979:${wthit_file}"
-    // Bad Packets
-    runtimeOnly "curse.maven:badpackets-615134:${bad_packets_file}"
+    // Bad Packets (the 26.3 build crashes on 26.4)
+//    runtimeOnly "curse.maven:badpackets-615134:${bad_packets_file}"
 }

@@ -13,7 +13,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
@@ -29,7 +29,7 @@ import java.util.function.Consumer;
 public class TesseractBlock extends BaseBlock implements EntityHoldingBlock {
 
     public TesseractBlock(){
-        super(false, BlockProperties.create().mapColor(MapColor.COLOR_GREEN).sound(SoundType.METAL).destroyTime(1.5f).explosionResistance(6).noOcclusion());
+        super(false, BlockProperties.create().mapColor(MapColor.COLOR_GREEN).sound(BlockSoundSets.METAL).destroyTime(1.5f).explosionResistance(6).noOcclusion());
     }
 
     @Override

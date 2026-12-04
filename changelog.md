@@ -1,3 +1,5 @@
+## Update to Minecraft 26.4
+
 ### Tesseract 1.0.40
 - Operators can now remove channels of other players by holding shift
 - Improved loading of channel creator names and heads in the tesseract screen
