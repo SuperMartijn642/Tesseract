@@ -16,6 +16,6 @@ dependencies {
     compileOnly "curse.maven:jade-324717:${jade_file}"
     // WTHIT
     compileOnly "curse.maven:wthit-440979:${wthit_file}"
-    // Bad Packets (the 26.3 build crashes on 26.4)
-//    runtimeOnly "curse.maven:badpackets-615134:${bad_packets_file}"
+    // Bad Packets
+    runtimeOnly "curse.maven:badpackets-615134:${bad_packets_file}"
 }
