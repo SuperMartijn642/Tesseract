@@ -1,5 +1,5 @@
 plugins {
-    id "com.supermartijn642.mod-dev.forge" version "1.1.0"
+    id "com.supermartijn642.mod-dev.forge" version "1.1.2"
 }
 
 dependencies {
@@ -11,7 +11,7 @@ dependencies {
     // WTHIT
     modCompileOnly "curse.maven:wthit-forge-455982:${wthit_file}"
     // Bad Packets
-    modRuntimeOnly "curse.maven:badpackets-615134:${bad_packets_file}"
+//    modRuntimeOnly "curse.maven:badpackets-615134:${bad_packets_file}"
 
     // Just Enough Items
 //    modRuntimeOnly "curse.maven:jei-238222:${just_enough_items_file}"
