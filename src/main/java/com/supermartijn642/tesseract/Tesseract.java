@@ -55,7 +55,7 @@ public class Tesseract {
         CHANNEL.registerMessage(PacketScreenSetChannel.class, PacketScreenSetChannel::new, PacketDirection.CLIENT_TO_SERVER, true);
 
         register();
-        DistExecutor.safeRunWhenOn(Dist.CLIENT, () -> TesseractClient::register);
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> TesseractClient::register);
         registerGenerators();
     }
 
