@@ -69,7 +69,7 @@ public class TesseractScreen extends BlockEntityBaseWidget<TesseractBlockEntity>
     protected void addWidgets(TesseractBlockEntity entity){
         // set button
         this.setButton = this.addWidget(new TesseractButton(143, 185, 61, 18, TextComponents.translation("gui.tesseract.set").get(), () -> {
-            if(this.object != null){
+            if(this.object != null && this.selectedChannel >= 0){
                 if(this.object.getChannelId(type) == this.selectedChannel){
                     Tesseract.CHANNEL.sendToServer(new PacketScreenSetChannel(type, -1, this.blockEntityPos));
                     this.setButton.setText(TextComponents.translation("gui.tesseract.set").get());
@@ -79,7 +79,7 @@ public class TesseractScreen extends BlockEntityBaseWidget<TesseractBlockEntity>
                 }
             }
         }));
-        this.setButton.active = false;
+        this.setButton.setActive(false);
 
         // remove button
         this.removeButton = this.addWidget(new TesseractButton(210, 185, 61, 18, TextComponents.translation("gui.tesseract.remove").get(),
@@ -90,7 +90,7 @@ public class TesseractScreen extends BlockEntityBaseWidget<TesseractBlockEntity>
             }
         ));
         this.removeButton.setRedBackground();
-        this.removeButton.active = false;
+        this.removeButton.setActive(false);
 
         // add button
         this.addWidget(new TesseractButton(59, 190, 50, 10, TextComponents.translation("gui.tesseract.add").get(), () -> ClientUtils.displayScreen(WidgetScreen.of(new TesseractAddChannelScreen(this.blockEntityLevel, this.blockEntityPos, type)))));
@@ -110,7 +110,7 @@ public class TesseractScreen extends BlockEntityBaseWidget<TesseractBlockEntity>
         this.transferButton.update(entity, type);
         this.redstoneButton.update(entity);
         Channel channel = TesseractChannelManager.CLIENT.getChannelById(type, this.selectedChannel);
-        this.removeButton.active = channel != null && this.canRemoveChannel(channel);
+        this.removeButton.setActive(channel != null && this.canRemoveChannel(channel));
 
         super.update(entity);
     }
@@ -282,9 +282,9 @@ public class TesseractScreen extends BlockEntityBaseWidget<TesseractBlockEntity>
         TesseractScreen.type = type;
         this.scrollOffset = 0;
         this.selectedChannel = -1;
-        this.setButton.active = false;
+        this.setButton.setActive(false);
         this.setButton.setText(TextComponents.translation("gui.tesseract.set").get());
-        this.removeButton.active = false;
+        this.removeButton.setActive(false);
     }
 
     @Override
@@ -307,13 +307,13 @@ public class TesseractScreen extends BlockEntityBaseWidget<TesseractBlockEntity>
                 if(index < channels.size()){
                     this.selectedChannel = channels.get(index).id;
                     this.setButton.setText(TextComponents.translation("gui.tesseract." + (entity.getChannelId(type) == this.selectedChannel ? "unset" : "set")).get());
-                    this.setButton.active = true;
-                    this.removeButton.active = this.canRemoveChannel(channels.get(index));
+                    this.setButton.setActive(true);
+                    this.removeButton.setActive(this.canRemoveChannel(channels.get(index)));
                 }else{
                     this.selectedChannel = -1;
-                    this.setButton.active = false;
+                    this.setButton.setActive(false);
                     this.setButton.setText(TextComponents.translation("gui.tesseract.set").get());
-                    this.removeButton.active = false;
+                    this.removeButton.setActive(false);
                 }
                 hasBeenHandled = true;
             }
