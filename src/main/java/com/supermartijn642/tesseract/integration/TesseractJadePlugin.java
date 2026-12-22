@@ -25,9 +25,10 @@ public class TesseractJadePlugin implements IBlockComponentProvider, IWailaPlugi
         registration.registerBlockComponent(new IBlockComponentProvider() {
             @Override
             public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig pluginConfig){
-                // Prevent Jade from showing the energy and fluid capability data
-                tooltip.remove(ResourceLocation.withDefaultNamespace("fe"));
-                tooltip.remove(ResourceLocation.withDefaultNamespace("fluid"));
+                // Prevent Jade from showing the energy, fluid, and item capability data
+                tooltip.remove(JadeIds.UNIVERSAL_ENERGY_STORAGE);
+                tooltip.remove(JadeIds.UNIVERSAL_FLUID_STORAGE);
+                tooltip.remove(JadeIds.UNIVERSAL_ITEM_STORAGE);
             }
 
             @Override
