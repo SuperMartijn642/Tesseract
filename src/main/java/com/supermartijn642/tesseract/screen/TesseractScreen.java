@@ -264,14 +264,14 @@ public class TesseractScreen extends BlockEntityBaseWidget<TesseractBlockEntity>
         String creatorName = PlayerProfileCache.get(true).getUsernameOr(channel.creator, "Unknown");
         ScreenUtils.drawString(matrixStack, creatorName, 159, 66, ScreenUtils.ACTIVE_TEXT_COLOR);
         // category
-        ScreenUtils.drawString(matrixStack, TextComponents.string("Category:").italic().get(), 117, 80, 0xff666666);
+        ScreenUtils.drawString(matrixStack, TextComponents.string("Category:").italic().get(), 147, 80, 0xff666666);
         RenderSystem.getModelViewStack().pushPose();
         RenderSystem.getModelViewStack().translate(145, 88, 0);
         RenderSystem.getModelViewStack().scale(0.8f, 0.8f, 1);
         ClientUtils.getItemRenderer().renderGuiItem(new ItemStack(type.item.get()), 0, 0);
         RenderSystem.getModelViewStack().popPose();
         RenderSystem.applyModelViewMatrix();
-        ScreenUtils.drawString(matrixStack, channel.type.getTranslation(), 129, 91, ScreenUtils.ACTIVE_TEXT_COLOR);
+        ScreenUtils.drawString(matrixStack, channel.type.getTranslation(), 159, 91, ScreenUtils.ACTIVE_TEXT_COLOR);
         // accessibility
         ScreenUtils.drawString(matrixStack, TextComponents.string("Accessibility:").italic().get(), 147, 105, 0xff666666);
         ScreenUtils.bindTexture(channel.isPrivate ? LOCK_ON : LOCK_OFF);
