@@ -37,7 +37,7 @@ public class TesseractRecipeGenerator extends RecipeGenerator {
             .pattern("BCB")
             .pattern("ABA")
             .input('A', TagKey.create(Registry.ITEM_REGISTRY, new ResourceLocation("forge", "ingots/enderium")))
-            .input('B', Registries.ITEMS.getValue(new ResourceLocation("thermal", "obsidian_glass")))
+            .input('B', TagKey.create(Registry.ITEM_REGISTRY, new ResourceLocation("thermal", "glass/hardened")))
             .input('C', Registries.ITEMS.getValue(new ResourceLocation("thermal", "machine_frame")))
             .condition(new TesseractRecipeCondition());
     }
