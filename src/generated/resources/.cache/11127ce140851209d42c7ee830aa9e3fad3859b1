@@ -1,4 +1,4 @@
-// 1.19.2	2026-11-06T10:51:19.1118398	Core Lib Generators
+// 1.19.2	2026-12-23T02:00:21.2876785	Core Lib Generators
 f535424e8cc785231d304390e944ca5483d607c4 assets/tesseract/blockstates/tesseract.json
 48465c52f1e138b42440f25ff575b5c78844d543 assets/tesseract/lang/en_us.json
 ffbe68af05b77979e5a2343cd18eb79f71ae72c7 data/minecraft/tags/blocks/mineable/pickaxe.json
@@ -6,4 +6,4 @@ ffbe68af05b77979e5a2343cd18eb79f71ae72c7 data/minecraft/tags/blocks/mineable/pic
 e577a831f3604edd75c56652e6592134d0ba2484 data/tesseract/advancements/recipes/decorations/thermal.json
 3bcff11f96c49099d8680ebd52c8fa64805d74dc data/tesseract/loot_tables/blocks/tesseract.json
 a92e5194a7f9012d3b6f5c38b7a309797e44bc83 data/tesseract/recipes/tesseract.json
-78ea54d6b0fa4947a093b23499cfaffe153a098a data/tesseract/recipes/thermal.json
+aa5e1547c951729553976bf534aac498ef677378 data/tesseract/recipes/thermal.json
