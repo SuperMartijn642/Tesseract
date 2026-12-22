@@ -24,16 +24,5 @@ public class TesseractRecipeGenerator extends RecipeGenerator {
             .input('A', Tags.Items.OBSIDIANS)
             .input('B', Tags.Items.ENDER_PEARLS)
             .input('C', Tags.Items.STORAGE_BLOCKS_DIAMOND);
-//            .notCondition(new TesseractRecipeCondition().negate());
-
-        // Thermal Expansion recipe // TODO re-enable this once thermal expansion is updated
-//        this.shaped("thermal", Tesseract.tesseract)
-//            .pattern("ABA")
-//            .pattern("BCB")
-//            .pattern("ABA")
-//            .input('A', TagKey.create(Registry.ITEM_REGISTRY, Identifier.fromNamespaceAndPath("forge", "ingots/enderium")))
-//            .input('B', Registries.ITEMS.getValue(Identifier.fromNamespaceAndPath("thermal", "obsidian_glass")))
-//            .input('C', Registries.ITEMS.getValue(Identifier.fromNamespaceAndPath("thermal", "machine_frame")))
-//            .condition(new TesseractRecipeCondition());
     }
 }
