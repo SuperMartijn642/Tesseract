@@ -97,7 +97,7 @@ public class TesseractBlockEntity extends BaseBlockEntity {
     }
 
     private <T> List<T> getSurroundingCapabilities(EnumChannelType type, BlockCapability<T,Direction> api){
-        if(this.level == null)
+        if(!(this.level instanceof ServerLevel))
             return Collections.emptyList();
 
         ArrayList<Object> capabilities = new ArrayList<>(6);
