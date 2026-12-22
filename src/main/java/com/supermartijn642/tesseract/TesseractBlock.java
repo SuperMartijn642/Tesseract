@@ -45,10 +45,17 @@ public class TesseractBlock extends BaseBlock implements EntityHoldingBlock {
     }
 
     @Override
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving){
+        BlockEntity entity = level.getBlockEntity(pos);
+        if(entity instanceof TesseractBlockEntity)
+            ((TesseractBlockEntity)entity).updatePowered();
+    }
+
+    @Override
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, @Nullable Orientation orientation, boolean isMoving){
         BlockEntity entity = level.getBlockEntity(pos);
         if(entity instanceof TesseractBlockEntity)
-            ((TesseractBlockEntity)entity).setPowered(level.hasNeighborSignal(pos) || level.hasNeighborSignal(pos.above()));
+            ((TesseractBlockEntity)entity).updatePowered();
     }
 
     @Override
