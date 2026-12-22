@@ -89,7 +89,7 @@ public class CombinedItemHandler implements IItemHandler {
         if(index < 0)
             throw new IllegalArgumentException("Slot index must not be negative!");
         if(stack.isEmpty())
-            throw new IllegalArgumentException("Stack must not be empty!");
+            return true;
         return this.runSafe(true, () -> {
             int counter = 0;
             for(TesseractReference reference : this.channel.tesseracts){
