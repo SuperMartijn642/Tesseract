@@ -1,29 +1,30 @@
 package com.supermartijn642.tesseract;
 
-import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.matrix.MatrixStack;
-import com.mojang.blaze3d.vertex.IVertexBuilder;
 import com.supermartijn642.core.render.CustomBlockEntityRenderer;
 import net.minecraft.client.renderer.IRenderTypeBuffer;
-import net.minecraft.client.renderer.Matrix4f;
-import net.minecraft.client.renderer.RenderType;
-
-import java.util.List;
-import java.util.Random;
-import java.util.stream.IntStream;
+import net.minecraft.client.renderer.tileentity.EndPortalTileEntityRenderer;
+import net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher;
+import net.minecraft.tileentity.EndPortalTileEntity;
+import net.minecraft.util.Direction;
 
 /**
  * Created 3/19/2020 by SuperMartijn642
  */
 public class TesseractBlockEntityRenderer implements CustomBlockEntityRenderer<TesseractBlockEntity> {
 
-    private static final Random RANDOM = new Random(31100L);
-    private static final List<RenderType> RENDER_TYPES = IntStream.range(0, 16).mapToObj((p_228882_0_) -> RenderType.endPortal(p_228882_0_ + 1)).collect(ImmutableList.toImmutableList());
+    private PortalRenderer portalRenderer;
+    private EndPortalTileEntity portalEntity;
 
     @Override
     public void render(TesseractBlockEntity entity, float partialTicks, MatrixStack poseStack, IRenderTypeBuffer bufferSource, int combinedLight, int combinedOverlay){
         if(!entity.renderOn())
             return;
+
+        if(this.portalRenderer == null){
+            this.portalRenderer = new PortalRenderer();
+            this.portalEntity = new PortalBlockEntity();
+        }
 
         poseStack.pushPose();
 
@@ -31,33 +32,38 @@ public class TesseractBlockEntityRenderer implements CustomBlockEntityRenderer<T
         poseStack.scale(0.65f, 0.65f, 0.65f);
         poseStack.translate(-0.5, -0.5, -0.5);
 
-        RANDOM.setSeed(31100L);
-        int i = 15;
-        Matrix4f matrix = poseStack.last().pose();
-        this.renderCube(0.15F, matrix, bufferSource.getBuffer(RENDER_TYPES.get(0)));
-
-        for(int j = 1; j < i; ++j)
-            this.renderCube(2.0F / (18 - j), matrix, bufferSource.getBuffer(RENDER_TYPES.get(j)));
+        // Use vanilla's renderer, since shader mods replace the end portal rendering in there
+        this.portalRenderer.squaredDistance = entity.getBlockPos().distSqr(TileEntityRendererDispatcher.instance.camera.getPosition(), true);
+        this.portalRenderer.render(this.portalEntity, partialTicks, poseStack, bufferSource, combinedLight, combinedOverlay);
 
         poseStack.popPose();
     }
 
-    private void renderCube(float p_228883_3_, Matrix4f matrix, IVertexBuilder builder){
-        float f = (RANDOM.nextFloat() * 0.5F + 0.1F) * p_228883_3_;
-        float f1 = (RANDOM.nextFloat() * 0.5F + 0.4F) * p_228883_3_;
-        float f2 = (RANDOM.nextFloat() * 0.5F + 0.5F) * p_228883_3_;
-        this.renderFace(matrix, builder, 0.0F, 1.0F, 0.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, f, f1, f2);
-        this.renderFace(matrix, builder, 0.0F, 1.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, f, f1, f2);
-        this.renderFace(matrix, builder, 1.0F, 1.0F, 1.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.0F, f, f1, f2);
-        this.renderFace(matrix, builder, 0.0F, 0.0F, 0.0F, 1.0F, 0.0F, 1.0F, 1.0F, 0.0F, f, f1, f2);
-        this.renderFace(matrix, builder, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, 1.0F, f, f1, f2);
-        this.renderFace(matrix, builder, 0.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 0.0F, 0.0F, f, f1, f2);
+    private static class PortalRenderer extends EndPortalTileEntityRenderer<EndPortalTileEntity> {
+
+        private double squaredDistance;
+
+        public PortalRenderer(){
+            super(TileEntityRendererDispatcher.instance);
+        }
+
+        @Override
+        protected int getPasses(double distance){
+            // Vanilla takes the distance from the dummy's position, so use the distance to the tesseract
+            return super.getPasses(this.squaredDistance);
+        }
+
+        @Override
+        protected float getOffset(){
+            return 1;
+        }
     }
 
-    private void renderFace(Matrix4f matrix, IVertexBuilder builder, float x1, float x2, float y1, float y2, float p_228884_8_, float p_228884_9_, float p_228884_10_, float p_228884_11_, float red, float green, float blue){
-        builder.vertex(matrix, x1, y1, p_228884_8_).color(red, green, blue, 1.0F).endVertex();
-        builder.vertex(matrix, x2, y1, p_228884_9_).color(red, green, blue, 1.0F).endVertex();
-        builder.vertex(matrix, x2, y2, p_228884_10_).color(red, green, blue, 1.0F).endVertex();
-        builder.vertex(matrix, x1, y2, p_228884_11_).color(red, green, blue, 1.0F).endVertex();
+    private static class PortalBlockEntity extends EndPortalTileEntity {
+
+        @Override
+        public boolean shouldRenderFace(Direction direction){
+            return true;
+        }
     }
 }
