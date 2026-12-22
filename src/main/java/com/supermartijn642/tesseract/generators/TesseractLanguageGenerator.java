@@ -71,6 +71,7 @@ public class TesseractLanguageGenerator extends LanguageGenerator {
         this.translation("gui.tesseract.info.tab.energy", "Energy Transport");
 
         // Jade
+        this.translation("config.jade.plugin_tesseract.remove_default", "Tesseract - Remove default info");
         this.translation("config.jade.plugin_tesseract.tesseract_component", "Tesseract info");
     }
 }
