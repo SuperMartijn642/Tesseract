@@ -48,5 +48,6 @@
   "gui.tesseract.info.tab.items": "Item Transport",
   "gui.tesseract.info.tab.fluid": "Fluid Transport",
   "gui.tesseract.info.tab.energy": "Energy Transport",
+  "config.jade.plugin_tesseract.remove_default": "Tesseract - Remove default info",
   "config.jade.plugin_tesseract.tesseract_component": "Tesseract info"
 }
