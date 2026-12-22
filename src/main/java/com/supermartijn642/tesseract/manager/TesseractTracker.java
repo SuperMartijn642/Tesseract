@@ -203,7 +203,7 @@ public class TesseractTracker {
                                 }
                                 TesseractReference reference = new TesseractReference(index, tag, false);
                                 SERVER.tesseracts.computeIfAbsent(reference.getDimension(), o -> new Object2ReferenceOpenHashMap<>()).put(reference.getPos(), reference);
-                            }catch(IOException exception){
+                            }catch(Exception exception){
                                 Tesseract.LOGGER.error("Failed to read tesseract data from file '~/tesseract/tracking/" + file.getFileName() + "':", exception);
                             }
                         }
