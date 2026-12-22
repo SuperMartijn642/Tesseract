@@ -111,6 +111,8 @@ public class TesseractScreen extends BlockEntityBaseWidget<TesseractBlockEntity>
         this.redstoneButton.update(entity);
         Channel channel = TesseractChannelManager.CLIENT.getChannelById(type, this.selectedChannel);
         this.removeButton.setActive(channel != null && this.canRemoveChannel(channel));
+        // Other players may remove channels whilst the screen is open
+        this.scrollOffset = Math.min(this.scrollOffset, Math.max(TesseractChannelManager.CLIENT.getChannels(type).size() - MAX_DISPLAYED_CHANNELS, 0));
 
         super.update(entity);
     }
