@@ -200,6 +200,8 @@ public class TesseractBlockEntity extends BaseBlockEntity {
             this.redstoneState = compound.getString("redstoneState").map(RedstoneState::valueOf).orElse(RedstoneState.DISABLED);
         if(compound.contains("powered"))
             this.redstone = compound.getBooleanOr("powered", false);
+        if(this.level != null)
+            this.updateReference();
     }
 
     @Override
