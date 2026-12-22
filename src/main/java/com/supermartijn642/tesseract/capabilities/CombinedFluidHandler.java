@@ -88,7 +88,7 @@ public class CombinedFluidHandler implements IFluidHandler {
         if(index < 0)
             throw new IllegalArgumentException("Tank index must not be negative!");
         if(resource.isEmpty())
-            throw new IllegalArgumentException("Stack must not be empty!");
+            return true;
         return this.runSafe(true, () -> {
             int counter = 0;
             for(TesseractReference reference : this.channel.tesseracts){
@@ -144,7 +144,7 @@ public class CombinedFluidHandler implements IFluidHandler {
     @Override
     public FluidStack drain(FluidStack resource, FluidAction action){
         if(resource.isEmpty())
-            throw new IllegalArgumentException("Stack must not be empty!");
+            return FluidStack.EMPTY;
         if(!this.requester.canReceive(this.channel.type))
             return FluidStack.EMPTY;
         return this.runSafe(FluidStack.EMPTY, () -> {
