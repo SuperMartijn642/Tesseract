@@ -168,12 +168,14 @@ public class TesseractBlockEntity extends BaseBlockEntity {
     }
 
     public void cycleRedstoneState(){
+        this.updatePowered();
         this.redstoneState = this.redstoneState == RedstoneState.DISABLED ? RedstoneState.HIGH : this.redstoneState == RedstoneState.HIGH ? RedstoneState.LOW : RedstoneState.DISABLED;
         this.updateReference();
         this.dataChanged();
     }
 
-    public void setPowered(boolean powered){
+    public void updatePowered(){
+        boolean powered = this.level.hasNeighborSignal(this.worldPosition) || this.level.hasNeighborSignal(this.worldPosition.above());
         if(this.redstone != powered){
             this.redstone = powered;
             this.updateReference();
