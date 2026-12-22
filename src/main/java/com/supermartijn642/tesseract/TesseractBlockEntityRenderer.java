@@ -1,17 +1,23 @@
 package com.supermartijn642.tesseract;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.supermartijn642.core.render.CustomBlockEntityRenderer;
 import com.supermartijn642.core.util.Holder;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import org.joml.Matrix4f;
+import net.minecraft.client.renderer.blockentity.TheEndPortalRenderer;
+import net.minecraft.client.renderer.blockentity.state.EndPortalRenderState;
+import net.minecraft.core.Direction;
+
+import java.util.EnumSet;
 
 /**
  * Created 3/19/2020 by SuperMartijn642
  */
 public class TesseractBlockEntityRenderer implements CustomBlockEntityRenderer<TesseractBlockEntity,Holder<Boolean>> {
+
+    private PortalRenderer portalRenderer;
+    private EndPortalRenderState portalState;
 
     @Override
     public Holder<Boolean> createStateHolder(){
@@ -28,6 +34,13 @@ public class TesseractBlockEntityRenderer implements CustomBlockEntityRenderer<T
         if(!state.get())
             return;
 
+        if(this.portalRenderer == null){
+            this.portalRenderer = new PortalRenderer();
+            this.portalState = new EndPortalRenderState();
+            this.portalState.facesToShow = EnumSet.allOf(Direction.class);
+            this.portalState.lightCoords = LightTexture.FULL_BRIGHT;
+        }
+
         PoseStack poseStack = context.poseStack();
         poseStack.pushPose();
 
@@ -35,24 +48,22 @@ public class TesseractBlockEntityRenderer implements CustomBlockEntityRenderer<T
         poseStack.scale(0.65f, 0.65f, 0.65f);
         poseStack.translate(-0.5, -0.5, -0.5);
 
-        output.submitCustomGeometry(poseStack, RenderType.endPortal(), (pose, vertexConsumer) -> this.renderCube(pose.pose(), vertexConsumer));
+        // Use vanilla's renderer, since shader mods replace the end portal rendering in there
+        this.portalRenderer.submit(this.portalState, poseStack, output, context.cameraRenderState());
 
         poseStack.popPose();
     }
 
-    private void renderCube(Matrix4f matrix4f, VertexConsumer builder){
-        this.renderFace(matrix4f, builder, 0.0F, 1.0F, 0.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F);
-        this.renderFace(matrix4f, builder, 0.0F, 1.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
-        this.renderFace(matrix4f, builder, 1.0F, 1.0F, 1.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.0F);
-        this.renderFace(matrix4f, builder, 0.0F, 0.0F, 0.0F, 1.0F, 0.0F, 1.0F, 1.0F, 0.0F);
-        this.renderFace(matrix4f, builder, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, 1.0F);
-        this.renderFace(matrix4f, builder, 0.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 0.0F, 0.0F);
-    }
+    private static class PortalRenderer extends TheEndPortalRenderer {
 
-    private void renderFace(Matrix4f matrix4f, VertexConsumer builder, float x1, float x2, float y1, float y2, float z1, float z2, float p_228884_10_, float p_228884_11_){
-        builder.addVertex(matrix4f, x1, y1, z1);
-        builder.addVertex(matrix4f, x2, y1, z2);
-        builder.addVertex(matrix4f, x2, y2, p_228884_10_);
-        builder.addVertex(matrix4f, x1, y2, p_228884_11_);
+        @Override
+        protected float getOffsetUp(){
+            return 1;
+        }
+
+        @Override
+        protected float getOffsetDown(){
+            return 0;
+        }
     }
 }
