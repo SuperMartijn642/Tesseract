@@ -19,7 +19,7 @@ public class TesseractRecipeCondition implements ResourceCondition {
 
     @Override
     public boolean test(ResourceConditionContext context){
-        return TesseractConfig.enableThermalRecipe.get() && CommonUtils.isModLoaded("thermal");
+        return TesseractConfig.enableThermalRecipe.get() && CommonUtils.isModLoaded("thermal_expansion");
     }
 
     @Override
