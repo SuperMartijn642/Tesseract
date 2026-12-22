@@ -18,7 +18,6 @@ public class TesseractButton extends ButtonWidget {
 
     private Component text;
     private ResourceLocation background = BUTTON_BACKGROUND;
-    public boolean active = true;
 
     public TesseractButton(int x, int y, int width, int height, Component text, Runnable onPress){
         super(x, y, width, height, text, onPress);
@@ -37,10 +36,10 @@ public class TesseractButton extends ButtonWidget {
 
     @Override
     public void render(WidgetRenderContext context, int mouseX, int mouseY){
-        this.drawButtonBackground(context.poseStack(), (float)this.x, (float)this.y, (float)this.width, (float)this.height, (float)(this.active ? (this.isFocused() ? 5 : 0) : 10) / 15.0F);
+        this.drawButtonBackground(context.poseStack(), (float)this.x, (float)this.y, (float)this.width, (float)this.height, (float)(this.isActive() ? (this.isFocused() ? 5 : 0) : 10) / 15.0F);
         float textX = (float)this.x + (float)this.width / 2.0F;
         float textY = (float)this.y + (float)this.height / 2.0F - 4.0F;
-        ScreenUtils.drawCenteredStringWithShadow(context.poseStack(), Minecraft.getInstance().font, this.text, textX, textY, this.active ? -1 : 2147483647);
+        ScreenUtils.drawCenteredStringWithShadow(context.poseStack(), Minecraft.getInstance().font, this.text, textX, textY, this.isActive() ? -1 : 2147483647);
     }
 
     private void drawButtonBackground(PoseStack matrixStack, float x, float y, float width, float height, float yOffset){
