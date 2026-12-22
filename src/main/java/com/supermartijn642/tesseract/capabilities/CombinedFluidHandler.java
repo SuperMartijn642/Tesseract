@@ -46,7 +46,7 @@ public class CombinedFluidHandler implements IFluidHandler {
     @Override
     public int fill(FluidStack resource, boolean doFill){
         if(resource == null)
-            throw new IllegalArgumentException("Fluid stack must not be null!");
+            return 0;
         if(resource.amount < 0)
             throw new IllegalArgumentException("Fluid stack amount must not be negative!");
         if(resource.amount == 0 || !this.requester.canSend(EnumChannelType.FLUID))
@@ -84,7 +84,7 @@ public class CombinedFluidHandler implements IFluidHandler {
     @Override
     public FluidStack drain(FluidStack resource, boolean doDrain){
         if(resource == null)
-            throw new IllegalArgumentException("Fluid stack must not be null!");
+            return null;
         if(resource.amount < 0)
             throw new IllegalArgumentException("Fluid stack amount must not be negative!");
         if(resource.amount == 0 || !this.requester.canReceive(EnumChannelType.FLUID))
