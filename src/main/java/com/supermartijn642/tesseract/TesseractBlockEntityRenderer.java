@@ -1,21 +1,31 @@
 package com.supermartijn642.tesseract;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.supermartijn642.core.render.CustomBlockEntityRenderer;
-import com.supermartijn642.core.render.RenderConfiguration;
 import net.minecraft.client.renderer.MultiBufferSource;
-import org.joml.Matrix4f;
+import net.minecraft.client.renderer.blockentity.TheEndPortalRenderer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.TheEndPortalBlockEntity;
 
 /**
  * Created 3/19/2020 by SuperMartijn642
  */
 public class TesseractBlockEntityRenderer implements CustomBlockEntityRenderer<TesseractBlockEntity> {
 
+    private TheEndPortalRenderer<TheEndPortalBlockEntity> portalRenderer;
+    private TheEndPortalBlockEntity portalEntity;
+
     @Override
     public void render(TesseractBlockEntity entity, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int combinedLight, int combinedOverlay){
         if(!entity.renderOn())
             return;
+
+        if(this.portalRenderer == null){
+            this.portalRenderer = new PortalRenderer();
+            this.portalEntity = new PortalBlockEntity();
+        }
 
         poseStack.pushPose();
 
@@ -23,25 +33,39 @@ public class TesseractBlockEntityRenderer implements CustomBlockEntityRenderer<T
         poseStack.scale(0.65f, 0.65f, 0.65f);
         poseStack.translate(-0.5, -0.5, -0.5);
 
-        Matrix4f matrix4f = poseStack.last().pose();
-        this.renderCube(matrix4f, bufferSource.getBuffer(RenderConfiguration.endPortal()));
+        // Use vanilla's renderer, since shader mods replace the end portal rendering in there
+        this.portalRenderer.render(this.portalEntity, partialTicks, poseStack, bufferSource, combinedLight, combinedOverlay);
 
         poseStack.popPose();
     }
 
-    private void renderCube(Matrix4f matrix4f, VertexConsumer builder){
-        this.renderFace(matrix4f, builder, 0.0F, 1.0F, 0.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F);
-        this.renderFace(matrix4f, builder, 0.0F, 1.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
-        this.renderFace(matrix4f, builder, 1.0F, 1.0F, 1.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.0F);
-        this.renderFace(matrix4f, builder, 0.0F, 0.0F, 0.0F, 1.0F, 0.0F, 1.0F, 1.0F, 0.0F);
-        this.renderFace(matrix4f, builder, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, 1.0F);
-        this.renderFace(matrix4f, builder, 0.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 0.0F, 0.0F);
+    private static class PortalRenderer extends TheEndPortalRenderer<TheEndPortalBlockEntity> {
+
+        public PortalRenderer(){
+            // Vanilla doesn't use the context
+            super(null);
+        }
+
+        @Override
+        protected float getOffsetUp(){
+            return 1;
+        }
+
+        @Override
+        protected float getOffsetDown(){
+            return 0;
+        }
     }
 
-    private void renderFace(Matrix4f matrix4f, VertexConsumer builder, float x1, float x2, float y1, float y2, float z1, float z2, float p_228884_10_, float p_228884_11_){
-        builder.vertex(matrix4f, x1, y1, z1).endVertex();
-        builder.vertex(matrix4f, x2, y1, z2).endVertex();
-        builder.vertex(matrix4f, x2, y2, p_228884_10_).endVertex();
-        builder.vertex(matrix4f, x1, y2, p_228884_11_).endVertex();
+    private static class PortalBlockEntity extends TheEndPortalBlockEntity {
+
+        public PortalBlockEntity(){
+            super(BlockPos.ZERO, Blocks.END_PORTAL.defaultBlockState());
+        }
+
+        @Override
+        public boolean shouldRenderFace(Direction direction){
+            return true;
+        }
     }
 }
