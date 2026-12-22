@@ -17,7 +17,7 @@
         "tag": "forge:ingots/enderium"
       },
       "B": {
-        "item": "thermal:obsidian_glass"
+        "tag": "thermal:glass/hardened"
       },
       "C": {
         "item": "thermal:machine_frame"
