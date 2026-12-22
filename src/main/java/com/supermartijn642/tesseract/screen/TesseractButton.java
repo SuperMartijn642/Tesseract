@@ -16,7 +16,6 @@ public class TesseractButton extends ButtonWidget {
 
     private Component text;
     private ResourceLocation background = BUTTON_BACKGROUND;
-    public boolean active = true;
 
     public TesseractButton(int x, int y, int width, int height, Component text, Runnable onPress){
         super(x, y, width, height, text, onPress);
@@ -35,10 +34,10 @@ public class TesseractButton extends ButtonWidget {
 
     @Override
     public void render(WidgetRenderContext context, GuiGraphicsHelper graphics, int mouseX, int mouseY){
-        this.drawButtonBackground(graphics, (float)this.x, (float)this.y, (float)this.width, (float)this.height, (float)(this.active ? (this.isFocused() ? 5 : 0) : 10) / 15.0F);
+        this.drawButtonBackground(graphics, (float)this.x, (float)this.y, (float)this.width, (float)this.height, (float)(this.isActive() ? (this.isFocused() ? 5 : 0) : 10) / 15.0F);
         float textX = (float)this.x + (float)this.width / 2.0F;
         float textY = (float)this.y + (float)this.height / 2.0F - 4.0F;
-        graphics.submitText(this.text, textX, textY, p -> p.color(this.active ? -1 : 2147483647).shadow().centerHorizontally());
+        graphics.submitText(this.text, textX, textY, p -> p.color(this.isActive() ? -1 : 2147483647).shadow().centerHorizontally());
     }
 
     private void drawButtonBackground(GuiGraphicsHelper graphics, float x, float y, float width, float height, float yOffset){
