@@ -43,7 +43,7 @@ public class TesseractAddChannelScreen extends BlockEntityBaseWidget<TesseractBl
         this.nameField = this.addWidget(new TextFieldWidget(7, 21, 107, 18, "", Channel.CHANNEL_MAX_CHARACTERS, this::checkChannelName));
         this.nameField.setSuggestion(ClientUtils.translate("gui.tesseract.add.suggestion"));
         this.addButton = this.addWidget(new TesseractButton(8, 43, 61, 14, TextComponents.translation("gui.tesseract.add.add").get(), this::addChannel));
-        this.addButton.active = false;
+        this.addButton.setActive(false);
         TesseractButton cancelButton = this.addWidget(new TesseractButton(75, 43, 61, 14, TextComponents.translation("gui.tesseract.add.cancel").get(),
             () -> TesseractClient.openScreen(this.blockEntityPos)));
         cancelButton.setRedBackground();
@@ -66,7 +66,7 @@ public class TesseractAddChannelScreen extends BlockEntityBaseWidget<TesseractBl
     private boolean checkChannelName(String name){
         name = name.trim();
         if(name.length() < Channel.CHANNEL_MIN_CHARACTERS || name.length() > Channel.CHANNEL_MAX_CHARACTERS + 1){
-            this.addButton.active = false;
+            this.addButton.setActive(false);
             return false;
         }
 
@@ -78,7 +78,7 @@ public class TesseractAddChannelScreen extends BlockEntityBaseWidget<TesseractBl
                 break;
             }
         }
-        this.addButton.active = isUnique;
+        this.addButton.setActive(isUnique);
         return isUnique;
     }
 
