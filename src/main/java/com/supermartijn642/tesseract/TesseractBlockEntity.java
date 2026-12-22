@@ -196,6 +196,8 @@ public class TesseractBlockEntity extends BaseBlockEntity {
             this.transferState.set(type, input.getString("transferState" + type.name()).map(TransferState::valueOf).orElse(TransferState.BOTH));
         this.redstoneState = input.getString("redstoneState").map(RedstoneState::valueOf).orElse(RedstoneState.DISABLED);
         this.redstone = input.getBooleanOr("powered", false);
+        if(this.level != null)
+            this.updateReference();
     }
 
     @Override
