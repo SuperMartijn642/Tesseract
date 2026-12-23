@@ -79,6 +79,10 @@ public class TesseractChannelManager {
         return this.types.get(type).getById(id);
     }
 
+    boolean isChannelUnreadable(EnumChannelType type, int id){
+        return this.types.get(type).isUnreadable(id);
+    }
+
     public void clear(){
         for(EnumChannelType type : EnumChannelType.values())
             this.types.get(type).clear();
