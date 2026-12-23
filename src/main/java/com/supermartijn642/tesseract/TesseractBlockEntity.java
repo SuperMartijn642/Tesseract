@@ -108,6 +108,9 @@ public class TesseractBlockEntity extends BaseBlockEntity {
         for(Direction side : Direction.values()){
             BlockApiCache<?,Direction> cache = this.surroundingCapabilities.get(side)
                 .computeIfAbsent(type, () -> BlockApiCache.create(api, (ServerLevel)this.level, this.worldPosition.relative(side)));
+            // Don't load neighboring chunks
+            if(!this.level.isLoaded(cache.getPos()))
+                continue;
             // Skip neighboring tesseracts
             if(cache.getBlockEntity() instanceof TesseractBlockEntity)
                 continue;
