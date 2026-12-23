@@ -35,7 +35,7 @@
   "gui.tesseract.add.cancel": "Отменить",
   "gui.tesseract.remove.title.items": "Удалить канал - ПРЕДМЕТЫ",
   "gui.tesseract.remove.title.fluid": "Удалить канал - ЖИДКОСТИ",
-  "gui.tesseract.remove.title.energy": "Удалить канал - ЭНЕРГИЯl",
+  "gui.tesseract.remove.title.energy": "Удалить канал - ЭНЕРГИЯ",
   "gui.tesseract.remove.remove": "Удалить",
   "gui.tesseract.remove.cancel": "Отменить",
   "gui.tesseract.info_button": "Информация (скоро)",
@@ -45,7 +45,7 @@
   "gui.tesseract.info.narrate_page": "Страница %s",
   "gui.tesseract.info.tab.gui": "Экран Тессеракта",
   "gui.tesseract.info.tab.items": "Передача предметов",
-  "gui.tesseract.info.tab.fluid": "Передеча жидкости",
+  "gui.tesseract.info.tab.fluid": "Передача жидкости",
   "gui.tesseract.info.tab.energy": "Передача энергии",
   "config.jade.plugin_tesseract.remove_default": "Тессеракт - Удалить информацию по умолчанию",
   "config.jade.plugin_tesseract.tesseract": "Тессеракт - Информация"
