@@ -46,7 +46,8 @@ public class TesseractBlockEntityRenderer implements CustomBlockEntityRenderer<T
         @Override
         protected int getPasses(double distance){
             // The position passed to vanilla is always zero, so use the distance to the tesseract
-            return super.getPasses(this.squaredDistance);
+            // Tesseracts are much smaller than end portals, so reduce the layers at a third of vanilla's distances
+            return super.getPasses(this.squaredDistance * 9);
         }
 
         @Override
