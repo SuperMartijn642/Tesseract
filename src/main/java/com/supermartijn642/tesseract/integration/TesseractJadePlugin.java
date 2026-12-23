@@ -21,7 +21,7 @@ public class TesseractJadePlugin implements IBlockComponentProvider, IWailaPlugi
 
     @Override
     public ResourceLocation getUid(){
-        return ResourceLocation.fromNamespaceAndPath("tesseract", "tesseract_component");
+        return ResourceLocation.fromNamespaceAndPath("tesseract", "tesseract");
     }
 
     @Override
