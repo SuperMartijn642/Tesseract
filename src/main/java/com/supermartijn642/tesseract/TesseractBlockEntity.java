@@ -60,7 +60,8 @@ public class TesseractBlockEntity extends BaseBlockEntity {
         LazyOptional<?> optional = this.capabilities.remove(type);
         if(optional != null)
             optional.invalidate();
-        this.notifyNeighbors();
+        if(this.level.isLoaded(this.worldPosition))
+            this.notifyNeighbors();
     }
 
     public boolean renderOn(){
@@ -252,6 +253,8 @@ public class TesseractBlockEntity extends BaseBlockEntity {
     public void onChunkUnloaded(){
         super.onChunkUnloaded();
         this.invalidateOwnCapabilities();
+        if(this.reference != null)
+            this.reference.entityUnloaded(this);
     }
 
     @Override
