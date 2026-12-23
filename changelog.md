@@ -1,3 +1,23 @@
+### Tesseract 1.0.41
+- Added config option to show a static texture inside tesseracts instead of the end portal effect
+- Removed config option for the Thermal recipe as it did nothing
+- Improved performance when rendering distant tesseracts
+- Fixed crash when other mods like Iron Furnaces pass an empty stack to a tesseract
+- Fixed crash when loading a world with a corrupted tesseract save file
+- Fixed tesseracts placed by commands or structure blocks ignoring their transfer and redstone settings
+- Fixed tesseracts in unloaded chunks still transferring, leading to lost or duplicated resources
+- Fixed tesseracts not detecting redstone power when placed next to an active redstone source
+- Fixed tesseracts losing or duplicating items when a neighboring chunk unloads
+- Fixed tesseracts getting disconnected when clicking the grayed-out 'Set' button
+- Fixed category text overlapping the channel list in the tesseract screen
+- Fixed channel list sometimes appearing empty after other players remove channels
+- Fixed channels getting lost when the game crashes while saving
+- Fixed tesseracts permanently losing their channel when its save file can't be read
+- Fixed inside of tesseracts not rendering when using shader packs
+- Fixed channel names in the tesseract screen being cut off too early
+- Fixed some text in the tesseract screen not being translatable
+- Fixed typo in the Russian translations
+
 ### Tesseract 1.0.40
 - Operators can now remove channels of other players by holding shift
 - Improved loading of channel creator names and heads in the tesseract screen
