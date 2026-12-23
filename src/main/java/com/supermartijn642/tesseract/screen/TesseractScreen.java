@@ -150,7 +150,7 @@ public class TesseractScreen extends BlockEntityBaseWidget<TesseractBlockEntity>
             Channel channel = channels.get(i + this.scrollOffset);
             int x = entity.getChannelId(type) == channel.id ? 47 : 35, y = 31 + i * 13;
             if(mouseX >= x && mouseX < x + 9 && mouseY >= y + 2 && mouseY < y + 11){
-                String creatorName = PlayerProfileCache.get(true).getUsernameOr(channel.creator, "Unknown");
+                String creatorName = this.getCreatorName(channel);
                 graphics.submitTooltip(c -> c.literal(creatorName), mouseX, mouseY);
             }
         }
@@ -251,13 +251,13 @@ public class TesseractScreen extends BlockEntityBaseWidget<TesseractBlockEntity>
         graphics.submitText(channel.name, 0, 0, p -> p.activeColor().centerHorizontally());
         graphics.poseStack().popMatrix();
         // creator
-        graphics.submitText(TextComponents.string("Creator:").italic().get(), 147, 55, p -> p.color(0xff666666));
+        graphics.submitText(TextComponents.translation("gui.tesseract.channel.creator").italic().get(), 147, 55, p -> p.color(0xff666666));
         graphics.submitPlayerHead(channel.creator, 147, 65, 9, 9, true);
-        String creatorName = PlayerProfileCache.get(true).getUsernameOr(channel.creator, "Unknown");
+        String creatorName = this.getCreatorName(channel);
         //noinspection Convert2MethodRef
         graphics.submitText(creatorName, 159, 66, p -> p.activeColor());
         // category
-        graphics.submitText(TextComponents.string("Category:").italic().get(), 147, 80, p -> p.color(0xff666666));
+        graphics.submitText(TextComponents.translation("gui.tesseract.channel.category").italic().get(), 147, 80, p -> p.color(0xff666666));
         graphics.poseStack().pushMatrix();
         graphics.poseStack().translate(145, 88);
         graphics.poseStack().scale(0.8f, 0.8f);
@@ -266,10 +266,15 @@ public class TesseractScreen extends BlockEntityBaseWidget<TesseractBlockEntity>
         //noinspection Convert2MethodRef
         graphics.submitText(channel.type.getTranslation(), 159, 91, p -> p.activeColor());
         // accessibility
-        graphics.submitText(TextComponents.string("Accessibility:").italic().get(), 147, 105, p -> p.color(0xff666666));
+        graphics.submitText(TextComponents.translation("gui.tesseract.channel.accessibility").italic().get(), 147, 105, p -> p.color(0xff666666));
         graphics.submitSprite(channel.isPrivate ? LOCK_ON : LOCK_OFF, 146, 114, 11, 11);
         //noinspection Convert2MethodRef
         graphics.submitText(TextComponents.translation("gui.tesseract.channel." + (channel.isPrivate ? "private" : "public")).get(), 159, 116, p -> p.activeColor());
+    }
+
+    private String getCreatorName(Channel channel){
+        String username = PlayerProfileCache.get(true).getUsernameOr(channel.creator, null);
+        return username == null ? TextComponents.translation("gui.tesseract.channel.unknown").format() : username;
     }
 
     private void setChannelType(EnumChannelType type){
