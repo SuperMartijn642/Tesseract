@@ -15,7 +15,6 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.TickEvent;
 
 import java.io.DataInputStream;
-import java.io.DataOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -137,21 +136,6 @@ public class TesseractTracker {
         this.tesseracts.clear();
     }
 
-    public CompoundTag writeKey(TesseractReference reference){
-        CompoundTag tag = new CompoundTag();
-        tag.putString("dimension", reference.getDimension().toString());
-        tag.putInt("posx", reference.getPos().getX());
-        tag.putInt("posy", reference.getPos().getY());
-        tag.putInt("posz", reference.getPos().getZ());
-        return tag;
-    }
-
-    public TesseractReference fromKey(CompoundTag key){
-        ResourceLocation dimension = new ResourceLocation(key.getString("dimension"));
-        BlockPos pos = new BlockPos(key.getInt("posx"), key.getInt("posy"), key.getInt("posz"));
-        return this.getReference(dimension, pos);
-    }
-
     public static void saveReferences(Path saveDirectory){
         Path directory = saveDirectory.resolve("tesseract/tracking");
         try{
@@ -161,14 +145,17 @@ public class TesseractTracker {
             return;
         }
 
-        for(TesseractReference reference : SERVER.referencesToBeSaved){
+        // Keep references which failed to save, so they are tried again next time
+        SERVER.referencesToBeSaved.removeIf(reference -> {
             Path file = directory.resolve("tesseract" + reference.getSaveIndex() + ".nbt");
-            try(DataOutputStream output = new DataOutputStream(Files.newOutputStream(file))){
-                NbtIo.write(reference.write(), output);
-            }catch(IOException e){
+            try{
+                TesseractSaveHandler.writeFile(file, reference.write());
+                return true;
+            }catch(Exception e){
                 Tesseract.LOGGER.error("Failed to save tesseract reference file '" + file + "'!", e);
+                return false;
             }
-        }
+        });
         for(Long index : SERVER.referencesToBeUnsaved){
             Path file = directory.resolve("tesseract" + index + ".nbt");
             try{
@@ -177,7 +164,6 @@ public class TesseractTracker {
                 Tesseract.LOGGER.error("Failed to remove tesseract reference file '" + file + "'!", e);
             }
         }
-        SERVER.referencesToBeSaved.clear();
         SERVER.referencesToBeUnsaved.clear();
     }
 
