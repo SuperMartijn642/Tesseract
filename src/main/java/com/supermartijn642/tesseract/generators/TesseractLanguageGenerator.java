@@ -47,6 +47,10 @@ public class TesseractLanguageGenerator extends LanguageGenerator {
         this.translation("gui.tesseract.redstone.high", "HIGH");
         this.translation("gui.tesseract.redstone.low", "LOW");
         this.translation("gui.tesseract.redstone.speech", "Redstone: %s");
+        this.translation("gui.tesseract.channel.creator", "Creator:");
+        this.translation("gui.tesseract.channel.unknown", "Unknown");
+        this.translation("gui.tesseract.channel.category", "Category:");
+        this.translation("gui.tesseract.channel.accessibility", "Accessibility:");
         this.translation("gui.tesseract.channel.private", "Private");
         this.translation("gui.tesseract.channel.public", "Public");
         this.translation("gui.tesseract.add.title.items", "Create Item Channel");
