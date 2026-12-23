@@ -153,7 +153,7 @@ public class TesseractScreen extends BlockEntityBaseWidget<TesseractBlockEntity>
             Channel channel = channels.get(i + this.scrollOffset);
             int x = entity.getChannelId(type) == channel.id ? 47 : 35, y = 31 + i * 13;
             if(mouseX >= x && mouseX < x + 9 && mouseY >= y + 2 && mouseY < y + 11){
-                String creatorName = PlayerProfileCache.get(true).getUsernameOr(channel.creator, "Unknown");
+                String creatorName = this.getCreatorName(channel);
                 ScreenUtils.drawTooltip(creatorName, mouseX, mouseY);
             }
         }
@@ -264,12 +264,12 @@ public class TesseractScreen extends BlockEntityBaseWidget<TesseractBlockEntity>
         ScreenUtils.drawCenteredString(channel.name, 0, 0, ScreenUtils.ACTIVE_TEXT_COLOR);
         GlStateManager.popMatrix();
         // creator
-        ScreenUtils.drawString(TextComponents.string("Creator:").italic().get(), 147, 55, 0xff666666);
+        ScreenUtils.drawString(TextComponents.translation("gui.tesseract.channel.creator").italic().get(), 147, 55, 0xff666666);
         ScreenUtils.drawPlayerHead(channel.creator, 147, 65, 9, 9, true);
-        String creatorName = PlayerProfileCache.get(true).getUsernameOr(channel.creator, "Unknown");
+        String creatorName = this.getCreatorName(channel);
         ScreenUtils.drawString(creatorName, 159, 66, ScreenUtils.ACTIVE_TEXT_COLOR);
         // category
-        ScreenUtils.drawString(TextComponents.string("Category:").italic().get(), 147, 80, 0xff666666);
+        ScreenUtils.drawString(TextComponents.translation("gui.tesseract.channel.category").italic().get(), 147, 80, 0xff666666);
         GlStateManager.pushMatrix();
         GlStateManager.translated(145, 88, 0);
         GlStateManager.scalef(0.8f, 0.8f, 1);
@@ -277,11 +277,16 @@ public class TesseractScreen extends BlockEntityBaseWidget<TesseractBlockEntity>
         GlStateManager.popMatrix();
         ScreenUtils.drawString(channel.type.getTranslation(), 159, 91, ScreenUtils.ACTIVE_TEXT_COLOR);
         // accessibility
-        ScreenUtils.drawString(TextComponents.string("Accessibility:").italic().get(), 147, 105, 0xff666666);
+        ScreenUtils.drawString(TextComponents.translation("gui.tesseract.channel.accessibility").italic().get(), 147, 105, 0xff666666);
         GlStateManager.enableAlphaTest();
         ScreenUtils.bindTexture(channel.isPrivate ? LOCK_ON : LOCK_OFF);
         ScreenUtils.drawTexture(146, 114, 11, 11);
         ScreenUtils.drawString(TextComponents.translation("gui.tesseract.channel." + (channel.isPrivate ? "private" : "public")).get(), 159, 116, ScreenUtils.ACTIVE_TEXT_COLOR);
+    }
+
+    private String getCreatorName(Channel channel){
+        String username = PlayerProfileCache.get(true).getUsernameOr(channel.creator, null);
+        return username == null ? TextComponents.translation("gui.tesseract.channel.unknown").format() : username;
     }
 
     private void setChannelType(EnumChannelType type){
