@@ -12,7 +12,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 
-import java.util.Iterator;
 import java.util.Set;
 import java.util.UUID;
 
@@ -39,6 +38,11 @@ public class Channel {
      * Counts recurrent calls inside the combined capabilities in order to prevent infinite loops
      */
     public int recurrentCalls = 0;
+
+    /**
+     * Whether the channel still has to be written to its save file
+     */
+    boolean dirty = true;
 
     public Channel(int id, EnumChannelType type, UUID creator, boolean isPrivate, String name){
         this.id = id;
@@ -93,11 +97,6 @@ public class Channel {
         compound.putIntArray("creator", UUIDUtil.uuidToIntArray(this.creator));
         compound.putBoolean("private", this.isPrivate);
         compound.putString("name", this.name);
-        CompoundTag tesseractCompound = new CompoundTag();
-        Iterator<TesseractReference> iterator = this.tesseracts.iterator();
-        for(int i = 0; iterator.hasNext(); i++)
-            tesseractCompound.put("tesseract" + i, TesseractTracker.SERVER.writeKey(iterator.next()));
-        compound.put("references", tesseractCompound);
         return compound;
     }
 
@@ -109,7 +108,9 @@ public class Channel {
         this.sendingTesseracts.clear();
         this.receivingTesseracts.clear();
 
-        if(compound.contains("tesseracts")){ // for older versions
+        // Files from older versions have to be rewritten, otherwise their tesseracts get linked again on every load
+        this.dirty = compound.contains("tesseracts");
+        if(this.dirty){ // for older versions
             CompoundTag tesseractCompound = compound.getCompoundOrEmpty("tesseracts");
             for(String key : tesseractCompound.keySet()){
                 CompoundTag compound2 = tesseractCompound.getCompoundOrEmpty(key);
