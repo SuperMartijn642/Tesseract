@@ -72,6 +72,6 @@ public class TesseractLanguageGenerator extends LanguageGenerator {
 
         // Jade
         this.translation("config.jade.plugin_tesseract.remove_default", "Tesseract - Remove default info");
-        this.translation("config.jade.plugin_tesseract.tesseract_component", "Tesseract info");
+        this.translation("config.jade.plugin_tesseract.tesseract", "Tesseract - Info");
     }
 }
