@@ -31,7 +31,7 @@ import java.util.Locale;
 public class TesseractScreen extends BlockEntityBaseWidget<TesseractBlockEntity> {
 
     private static final int MAX_DISPLAYED_CHANNELS = 12;
-    private static final int CHANNEL_CUTOFF_LENGTH = 100;
+    private static final int CHANNEL_CUTOFF_LENGTH = 130;
 
     private static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath("tesseract", "textures/gui/new_gui.png");
     private static final int BACKGROUND_WIDTH = 249, BACKGROUND_HEIGHT = 211;
