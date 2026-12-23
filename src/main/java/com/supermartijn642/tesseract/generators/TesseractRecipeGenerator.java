@@ -21,8 +21,8 @@ public class TesseractRecipeGenerator extends RecipeGenerator {
             .pattern("ABA")
             .pattern("BCB")
             .pattern("ABA")
-            .input('A', Tags.Items.OBSIDIANS)
+            .input('A', Tags.BlockItems.OBSIDIANS.item())
             .input('B', Tags.Items.ENDER_PEARLS)
-            .input('C', Tags.Items.STORAGE_BLOCKS_DIAMOND);
+            .input('C', Tags.BlockItems.STORAGE_BLOCKS_DIAMOND.item());
     }
 }
