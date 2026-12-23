@@ -149,7 +149,8 @@ public final class TesseractReference {
         if(this.channels.get(type) < 0)
             return null;
         Channel channel = TesseractChannelManager.getInstance(this.isClientSide).getChannelById(type, this.channels.get(type));
-        if(channel == null && !this.isClientSide){
+        // Keep the link if the channel's file couldn't be read, so it works again once the file is restored
+        if(channel == null && !this.isClientSide && !TesseractChannelManager.SERVER.isChannelUnreadable(type, this.channels.get(type))){
             this.channels.set(type, -1);
             this.markDirty();
             if(this.canBeAccessed())

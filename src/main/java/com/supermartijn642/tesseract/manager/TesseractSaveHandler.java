@@ -1,6 +1,8 @@
 package com.supermartijn642.tesseract.manager;
 
 import com.supermartijn642.tesseract.TesseractConfig;
+import net.minecraft.nbt.CompressedStreamTools;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.world.WorldEvent;
@@ -8,7 +10,10 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.PlayerEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
-import java.nio.file.Path;
+import java.io.BufferedOutputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.nio.file.*;
 
 /**
  * Created 14/04/2023 by SuperMartijn642
@@ -72,5 +77,18 @@ public class TesseractSaveHandler {
         // Clear all references and channels when the server stops, such that they don't keep any tesseracts in memory
         TesseractTracker.unloadReferences();
         TesseractChannelManager.SERVER.clear();
+    }
+
+    static void writeFile(Path file, NBTTagCompound tag) throws IOException{
+        // Write to a temporary file first, so the old file stays intact if the game crashes whilst writing
+        Path temp = file.resolveSibling(file.getFileName() + ".tmp");
+        try(DataOutputStream output = new DataOutputStream(new BufferedOutputStream(Files.newOutputStream(temp, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE, StandardOpenOption.SYNC)))){
+            CompressedStreamTools.write(tag, output);
+        }
+        try{
+            Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        }catch(AtomicMoveNotSupportedException ignore){
+            Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
+        }
     }
 }
