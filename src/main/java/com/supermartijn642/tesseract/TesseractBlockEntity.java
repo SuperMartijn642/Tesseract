@@ -109,13 +109,17 @@ public class TesseractBlockEntity extends BaseBlockEntity {
 
         ArrayList<Object> capabilities = new ArrayList<>();
         for(Direction side : Direction.values()){
+            BlockPos neighbor = this.worldPosition.relative(side);
+            // Don't load neighboring chunks
+            if(!this.level.isLoaded(neighbor))
+                continue;
             LazyOptional<?> optional = this.surroundingCapabilities.get(side).get(type);
             if(optional != null && !optional.isPresent()){
                 this.surroundingCapabilities.get(side).remove(type);
                 optional = null;
             }
             if(optional == null){
-                BlockEntity entity = this.level.getBlockEntity(this.worldPosition.relative(side));
+                BlockEntity entity = this.level.getBlockEntity(neighbor);
                 if(entity != null && !(entity instanceof TesseractBlockEntity)){
                     optional = entity.getCapability(api, side.getOpposite());
                     if(optional.isPresent())
