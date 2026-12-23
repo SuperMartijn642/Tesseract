@@ -104,12 +104,34 @@ public final class TesseractReference {
 
     @Nullable
     public TesseractBlockEntity getTesseract(){
+        TesseractBlockEntity entity = this.getEntity();
+        // Keep the entity, since the chunk may become accessible again without the entity being reloaded
+        if(entity != null && !entity.getLevel().isLoaded(this.pos))
+            return null;
+        return entity;
+    }
+
+    @Nullable
+    private TesseractBlockEntity getEntity(){
         TesseractBlockEntity entity = this.entity == null ? null : this.entity.get();
         if(entity != null && (entity.isRemoved() || !entity.getBlockPos().equals(this.pos))){
             this.entity = null;
             return null;
         }
         return entity;
+    }
+
+    private void notifyChannelChanged(EnumChannelType type){
+        // Also notify entities in inaccessible chunks, since their capabilities may still be cached by neighbors
+        TesseractBlockEntity entity = this.getEntity();
+        if(entity != null)
+            entity.channelChanged(type);
+    }
+
+    public void entityUnloaded(TesseractBlockEntity entity){
+        // The chunk may already have been reloaded with a new entity
+        if(this.entity != null && this.entity.get() == entity)
+            this.entity = null;
     }
 
     public CompoundNBT write(){
@@ -153,8 +175,7 @@ public final class TesseractReference {
         if(channel == null && !this.isClientSide){
             this.channels.set(type, -1);
             this.markDirty();
-            if(this.canBeAccessed())
-                this.getTesseract().channelChanged(type);
+            this.notifyChannelChanged(type);
         }
         return channel;
     }
@@ -170,8 +191,7 @@ public final class TesseractReference {
         if(newChannel != null)
             newChannel.addTesseract(this);
         this.markDirty();
-        if(this.canBeAccessed())
-            this.getTesseract().channelChanged(type);
+        this.notifyChannelChanged(type);
     }
 
     public void update(TesseractBlockEntity entity){
