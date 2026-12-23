@@ -110,19 +110,24 @@ public class TesseractBlockEntity extends BaseBlockEntity {
 
         ArrayList<Object> capabilities = new ArrayList<>();
         for(Direction side : Direction.values()){
-            LazyOptional<?> optional = this.surroundingCapabilities.get(side).get(type);
+            BlockPos neighbor = this.worldPosition.relative(side);
+            // Capabilities don't get invalidated when a chunk unloads, so capabilities from other chunks can't be cached
+            boolean sameChunk = neighbor.getX() >> 4 == this.worldPosition.getX() >> 4 && neighbor.getZ() >> 4 == this.worldPosition.getZ() >> 4;
+            if(!sameChunk && !this.level.isLoaded(neighbor))
+                continue;
+            LazyOptional<?> optional = sameChunk ? this.surroundingCapabilities.get(side).get(type) : null;
             if(optional != null && !optional.isPresent()){
                 this.surroundingCapabilities.get(side).remove(type);
                 optional = null;
             }
             if(optional == null){
-                TileEntity entity = this.level.getBlockEntity(this.worldPosition.relative(side));
+                TileEntity entity = this.level.getBlockEntity(neighbor);
                 if(entity != null && !(entity instanceof TesseractBlockEntity)){
                     optional = entity.getCapability(api, side.getOpposite());
-                    if(optional.isPresent())
-                        this.surroundingCapabilities.get(side).set(type, optional);
-                    else
+                    if(!optional.isPresent())
                         optional = null;
+                    else if(sameChunk)
+                        this.surroundingCapabilities.get(side).set(type, optional);
                 }
             }
             if(optional != null)
