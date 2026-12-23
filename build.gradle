@@ -9,11 +9,11 @@ dependencies {
     modImplementation "curse.maven:supermartijn642s-config-lib-438332:${config_library_file}"
 
     // Thermal Expansion
-//    modImplementation "curse.maven:thermal-expansion-69163:${thermal_expansion_file}"
+    modRuntimeOnly "curse.maven:thermal-expansion-69163:${thermal_expansion_file}"
     // Thermal Foundation
-//    modImplementation "curse.maven:thermal-foundation-222880:${thermal_foundation_file}"
+    modRuntimeOnly "curse.maven:thermal-foundation-222880:${thermal_foundation_file}"
     // CoFH Core
-//    modImplementation "curse.maven:cofh-core-69162:${cofh_core_file}"
+    modRuntimeOnly "curse.maven:cofh-core-69162:${cofh_core_file}"
 
     // Jade
     modCompileOnly "curse.maven:jade-324717:${jade_file}"
