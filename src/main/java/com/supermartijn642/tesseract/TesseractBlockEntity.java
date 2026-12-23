@@ -102,9 +102,12 @@ public class TesseractBlockEntity extends BaseBlockEntity {
 
         ArrayList<Object> capabilities = new ArrayList<>(6);
         for(Direction side : Direction.values()){
-            Object capability = this.surroundingCapabilities.get(side)
-                .computeIfAbsent(type, () -> this.surroundingCapabilities.get(side).computeIfAbsent(type, () -> BlockCapabilityCache.create(api, (ServerLevel)this.level, this.worldPosition.relative(side), side.getOpposite(), () -> !this.remove, () -> {})))
-                .getCapability();
+            BlockCapabilityCache<?,Direction> cache = this.surroundingCapabilities.get(side)
+                .computeIfAbsent(type, () -> BlockCapabilityCache.create(api, (ServerLevel)this.level, this.worldPosition.relative(side), side.getOpposite(), () -> !this.remove, () -> {}));
+            // Skip neighboring tesseracts
+            if(this.level.isLoaded(cache.pos()) && this.level.getBlockState(cache.pos()).getBlock() instanceof TesseractBlock)
+                continue;
+            Object capability = cache.getCapability();
             if(capability != null)
                 capabilities.add(capability);
         }
