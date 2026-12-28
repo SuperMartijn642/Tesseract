@@ -1,3 +1,6 @@
+### Tesseract 1.0.41.1
+- Fixed linked tesseracts sometimes showing as not activated after joining a world
+
 ### Tesseract 1.0.41
 - Added config option to show a static texture inside tesseracts instead of the end portal effect
 - Removed config option for the Thermal recipe as it did nothing
