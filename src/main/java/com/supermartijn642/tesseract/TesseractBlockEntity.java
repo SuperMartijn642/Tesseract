@@ -10,7 +10,6 @@ import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.Direction;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.energy.CapabilityEnergy;
@@ -231,17 +230,15 @@ public class TesseractBlockEntity extends BaseBlockEntity {
     }
 
     @Override
-    public void setLevel(World level){
-        super.setLevel(level);
-        if(!this.remove)
-            this.updateReference();
-    }
-
-    @Override
     public void setPosition(BlockPos pos){
         super.setPosition(pos);
-        if(!this.remove)
-            this.updateReference();
+        // The level may be set before the position, so only replace an existing reference here
+        if(this.reference != null && !this.reference.getPos().equals(this.worldPosition)){
+            this.invalidateOwnCapabilities();
+            this.reference = null;
+            if(!this.remove)
+                this.updateReference();
+        }
     }
 
     @Override

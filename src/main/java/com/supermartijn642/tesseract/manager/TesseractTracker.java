@@ -12,9 +12,11 @@ import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.nbt.CompressedStreamTools;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.world.ChunkEvent;
 
 import java.io.DataInputStream;
 import java.io.IOException;
@@ -41,6 +43,7 @@ public class TesseractTracker {
 
     public static void registerListeners(){
         MinecraftForge.EVENT_BUS.addListener(TesseractTracker::onTick);
+        MinecraftForge.EVENT_BUS.addListener(TesseractTracker::onChunkLoad);
     }
 
     private final Int2ObjectMap<Map<BlockPos,TesseractReference>> tesseracts = new Int2ObjectOpenHashMap<>();
@@ -131,6 +134,16 @@ public class TesseractTracker {
             Tesseract.CHANNEL.sendToAllPlayers(new PacketAddTesseractReferences(new ArrayList<>(SERVER.dirtyReferences), false));
             SERVER.dirtyReferences.clear();
         }
+    }
+
+    public static void onChunkLoad(ChunkEvent.Load e){
+        // The event is also fired for partially generated chunks, those don't have a level
+        if(e.getChunk().getPos().x != 0 || e.getChunk().getPos().z != 0 || !(e.getChunk() instanceof Chunk) || e.getWorld().isClientSide())
+            return;
+
+        // Versions 1.0.39 to 1.0.41 registered all newly placed tesseracts at (0,0,0), so remove that reference if there's no tesseract
+        if(e.getChunk().getBlockState(BlockPos.ZERO).getBlock() != Tesseract.tesseract)
+            SERVER.remove(e.getWorld().getDimension().getType().getId(), BlockPos.ZERO);
     }
 
     public void clear(){

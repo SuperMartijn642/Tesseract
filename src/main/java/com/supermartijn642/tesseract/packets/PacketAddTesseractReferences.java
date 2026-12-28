@@ -2,6 +2,7 @@ package com.supermartijn642.tesseract.packets;
 
 import com.supermartijn642.core.network.BasePacket;
 import com.supermartijn642.core.network.PacketContext;
+import com.supermartijn642.tesseract.TesseractBlockEntity;
 import com.supermartijn642.tesseract.manager.TesseractReference;
 import com.supermartijn642.tesseract.manager.TesseractTracker;
 import net.minecraft.network.PacketBuffer;
@@ -44,8 +45,15 @@ public class PacketAddTesseractReferences implements BasePacket {
 
     @Override
     public void handle(PacketContext context){
-        if(this.clear)
+        if(this.clear){
+            // Tesseracts may have loaded before this packet is handled, so make them look up their reference again
+            TesseractTracker.CLIENT.forEachReference(reference -> {
+                TesseractBlockEntity entity = reference.getTesseract();
+                if(entity != null)
+                    entity.invalidateReference();
+            });
             TesseractTracker.CLIENT.clear();
+        }
         for(TesseractReference reference : this.references)
             TesseractTracker.CLIENT.add(reference);
     }
