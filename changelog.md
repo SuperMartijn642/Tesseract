@@ -1,3 +1,7 @@
+### Tesseract 1.0.41.1
+- Fixed linked tesseracts sometimes showing as not activated after joining a world
+- Fixed newly placed tesseracts not linking to channels
+
 ### Tesseract 1.0.41
 - Added config option to show a static texture inside tesseracts instead of the end portal effect
 - Improved performance when rendering distant tesseracts
