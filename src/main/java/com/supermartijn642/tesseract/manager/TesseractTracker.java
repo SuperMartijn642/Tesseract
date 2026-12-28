@@ -13,6 +13,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.world.ChunkEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
@@ -132,6 +133,16 @@ public class TesseractTracker {
             Tesseract.CHANNEL.sendToAllPlayers(new PacketAddTesseractReferences(new ArrayList<>(SERVER.dirtyReferences), false));
             SERVER.dirtyReferences.clear();
         }
+    }
+
+    @SubscribeEvent
+    public static void onChunkLoad(ChunkEvent.Load e){
+        if(e.getChunk().x != 0 || e.getChunk().z != 0 || e.getWorld().isRemote)
+            return;
+
+        // Versions 1.0.39 to 1.0.41 registered all newly placed tesseracts at (0,0,0), so remove that reference if there's no tesseract
+        if(e.getChunk().getBlockState(BlockPos.ORIGIN).getBlock() != Tesseract.tesseract)
+            SERVER.remove(e.getWorld().provider.getDimension(), BlockPos.ORIGIN);
     }
 
     public void clear(){
