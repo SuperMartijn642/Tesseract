@@ -8,6 +8,7 @@ import com.supermartijn642.core.gui.ScreenUtils;
 import com.supermartijn642.core.gui.WidgetScreen;
 import com.supermartijn642.core.gui.widget.BlockEntityBaseWidget;
 import com.supermartijn642.core.gui.widget.WidgetRenderContext;
+import com.supermartijn642.core.gui.widget.premade.TextFieldWidget;
 import com.supermartijn642.core.util.playerprofile.PlayerProfileCache;
 import com.supermartijn642.tesseract.EnumChannelType;
 import com.supermartijn642.tesseract.Tesseract;
@@ -31,7 +32,9 @@ import java.util.Locale;
  */
 public class TesseractScreen extends BlockEntityBaseWidget<TesseractBlockEntity> {
 
-    private static final int MAX_DISPLAYED_CHANNELS = 12;
+    private static final int CHANNEL_LIST_TOP = 57, CHANNEL_LIST_BOTTOM = 187;
+    private static final int CHANNEL_HEIGHT = 13;
+    private static final int MAX_DISPLAYED_CHANNELS = (CHANNEL_LIST_BOTTOM - CHANNEL_LIST_TOP) / CHANNEL_HEIGHT;
     private static final int CHANNEL_CUTOFF_LENGTH = 130;
 
     private static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath("tesseract", "textures/gui/new_gui.png");
@@ -53,6 +56,8 @@ public class TesseractScreen extends BlockEntityBaseWidget<TesseractBlockEntity>
 
     private TesseractButton setButton;
     private TesseractButton removeButton;
+    private TextFieldWidget searchField;
+    private TesseractButton clearSearchButton;
 
     private TransferButton transferButton;
     private RedstoneButton redstoneButton;
@@ -92,6 +97,12 @@ public class TesseractScreen extends BlockEntityBaseWidget<TesseractBlockEntity>
         this.removeButton.setRedBackground();
         this.removeButton.setActive(false);
 
+        // Search the current category without changing the underlying channel list
+        this.searchField = this.addWidget(new TextFieldWidget(34, 33, 80, 18, "", Channel.CHANNEL_MAX_CHARACTERS + 1, text -> this.resetChannelSelection()));
+        this.searchField.setSuggestion(ClientUtils.translate("gui.tesseract.search"));
+        this.clearSearchButton = this.addWidget(new TesseractButton(116, 33, 18, 18, Component.literal("X"), this.searchField::clear));
+        this.clearSearchButton.setActive(false);
+
         // add button
         this.addWidget(new TesseractButton(59, 190, 50, 10, TextComponents.translation("gui.tesseract.add").get(), () -> ClientUtils.displayScreen(WidgetScreen.of(new TesseractAddChannelScreen(this.blockEntityLevel, this.blockEntityPos, type)))));
 
@@ -110,9 +121,12 @@ public class TesseractScreen extends BlockEntityBaseWidget<TesseractBlockEntity>
         this.transferButton.update(entity, type);
         this.redstoneButton.update(entity);
         Channel channel = TesseractChannelManager.CLIENT.getChannelById(type, this.selectedChannel);
+        if(channel == null && this.selectedChannel >= 0)
+            this.clearChannelSelection();
         this.removeButton.setActive(channel != null && this.canRemoveChannel(channel));
+        this.clearSearchButton.setActive(!this.searchField.getText().isEmpty());
         // Other players may remove channels whilst the screen is open
-        this.scrollOffset = Math.min(this.scrollOffset, Math.max(TesseractChannelManager.CLIENT.getChannels(type).size() - MAX_DISPLAYED_CHANNELS, 0));
+        this.getDisplayedChannels();
 
         super.update(entity);
     }
@@ -120,6 +134,15 @@ public class TesseractScreen extends BlockEntityBaseWidget<TesseractBlockEntity>
     private boolean canRemoveChannel(Channel channel){
         return channel.creator.equals(ClientUtils.getPlayer().getUUID())
             || (ClientUtils.getPlayer().hasPermissions(2) && Screen.hasShiftDown());
+    }
+
+    private List<Channel> getDisplayedChannels(){
+        List<Channel> channels = TesseractChannelManager.CLIENT.getChannels(type);
+        String query = this.searchField.getText().trim().toLowerCase(Locale.ROOT);
+        if(!query.isEmpty())
+            channels = channels.stream().filter(channel -> channel.name.toLowerCase(Locale.ROOT).contains(query)).toList();
+        this.scrollOffset = Math.min(this.scrollOffset, Math.max(channels.size() - MAX_DISPLAYED_CHANNELS, 0));
+        return channels;
     }
 
     @Override
@@ -149,10 +172,10 @@ public class TesseractScreen extends BlockEntityBaseWidget<TesseractBlockEntity>
 
     @Override
     protected void renderTooltips(WidgetRenderContext context, int mouseX, int mouseY, TesseractBlockEntity entity){
-        List<Channel> channels = TesseractChannelManager.CLIENT.getChannels(TesseractScreen.type);
+        List<Channel> channels = this.getDisplayedChannels();
         for(int i = 0; i < MAX_DISPLAYED_CHANNELS && i + this.scrollOffset < channels.size(); i++){
             Channel channel = channels.get(i + this.scrollOffset);
-            int x = entity.getChannelId(type) == channel.id ? 47 : 35, y = 31 + i * 13;
+            int x = entity.getChannelId(type) == channel.id ? 47 : 35, y = CHANNEL_LIST_TOP + i * CHANNEL_HEIGHT;
             if(mouseX >= x && mouseX < x + 9 && mouseY >= y + 2 && mouseY < y + 11){
                 String creatorName = this.getCreatorName(channel);
                 ScreenUtils.drawTooltip(context.poseStack(), creatorName, mouseX, mouseY);
@@ -162,6 +185,8 @@ public class TesseractScreen extends BlockEntityBaseWidget<TesseractBlockEntity>
         Channel channel = TesseractChannelManager.CLIENT.getChannelById(type, this.selectedChannel);
         if(this.removeButton.isFocused() && channel != null && !channel.creator.equals(ClientUtils.getPlayer().getUUID()) && ClientUtils.getPlayer().hasPermissions(2))
             ScreenUtils.drawTooltip(context.poseStack(), TextComponents.translation("gui.tesseract.remove.shift").get(), mouseX, mouseY);
+        if(mouseX >= 116 && mouseX < 134 && mouseY >= 33 && mouseY < 51)
+            ScreenUtils.drawTooltip(context.poseStack(), TextComponents.translation("gui.tesseract.search.clear").get(), mouseX, mouseY);
 
         if(mouseX >= 39 && mouseX < 61 && mouseY >= (type == EnumChannelType.ITEMS ? 2 : 4) && mouseY < 28)
             ScreenUtils.drawTooltip(context.poseStack(), EnumChannelType.ITEMS.getTranslation(), mouseX, mouseY);
@@ -207,11 +232,14 @@ public class TesseractScreen extends BlockEntityBaseWidget<TesseractBlockEntity>
         ScreenUtils.drawTexture(matrixStack, 33, 31, 102, 156, 0, 0, 102 / 256f, 157 / 256f);
         ScreenUtils.drawTexture(matrixStack, 56, 187, 56, 16, 0, 0, 56 / 256f, 16 / 256f);
 
-        List<Channel> channels = TesseractChannelManager.CLIENT.getChannels(TesseractScreen.type);
-        int channelHeight = 13;
+        List<Channel> channels = this.getDisplayedChannels();
+        int channelHeight = CHANNEL_HEIGHT;
+
+        if(channels.isEmpty() && !this.searchField.getText().trim().isEmpty())
+            ScreenUtils.drawCenteredString(matrixStack, TextComponents.translation("gui.tesseract.search.empty").get(), 84, CHANNEL_LIST_TOP + 4, 0xffaaaaaa);
 
         for(int i = 0; i < MAX_DISPLAYED_CHANNELS && i + this.scrollOffset < channels.size(); i++){
-            int x = 33, y = 31 + i * channelHeight;
+            int x = 33, y = CHANNEL_LIST_TOP + i * channelHeight;
             Channel channel = channels.get(i + this.scrollOffset);
 
             // background
@@ -287,7 +315,16 @@ public class TesseractScreen extends BlockEntityBaseWidget<TesseractBlockEntity>
 
     private void setChannelType(EnumChannelType type){
         TesseractScreen.type = type;
+        this.resetChannelSelection();
+    }
+
+    private void resetChannelSelection(){
         this.scrollOffset = 0;
+        this.scrollProgress = 0;
+        this.clearChannelSelection();
+    }
+
+    private void clearChannelSelection(){
         this.selectedChannel = -1;
         this.setButton.setActive(false);
         this.setButton.setText(TextComponents.translation("gui.tesseract.set").get());
@@ -308,19 +345,16 @@ public class TesseractScreen extends BlockEntityBaseWidget<TesseractBlockEntity>
                     this.setChannelType(EnumChannelType.FLUID);
                     hasBeenHandled = true;
                 }
-            }else if(mouseX >= 33 && mouseX < 135 && mouseY >= 31 && mouseY < 187){ // channels
-                int index = (mouseY - 31) / 13 + this.scrollOffset;
-                List<Channel> channels = TesseractChannelManager.CLIENT.getChannels(TesseractScreen.type);
+            }else if(mouseX >= 33 && mouseX < 135 && mouseY >= CHANNEL_LIST_TOP && mouseY < CHANNEL_LIST_BOTTOM){ // channels
+                List<Channel> channels = this.getDisplayedChannels();
+                int index = (mouseY - CHANNEL_LIST_TOP) / CHANNEL_HEIGHT + this.scrollOffset;
                 if(index < channels.size()){
                     this.selectedChannel = channels.get(index).id;
                     this.setButton.setText(TextComponents.translation("gui.tesseract." + (entity.getChannelId(type) == this.selectedChannel ? "unset" : "set")).get());
                     this.setButton.setActive(true);
                     this.removeButton.setActive(this.canRemoveChannel(channels.get(index)));
                 }else{
-                    this.selectedChannel = -1;
-                    this.setButton.setActive(false);
-                    this.setButton.setText(TextComponents.translation("gui.tesseract.set").get());
-                    this.removeButton.setActive(false);
+                    this.clearChannelSelection();
                 }
                 hasBeenHandled = true;
             }
@@ -332,12 +366,13 @@ public class TesseractScreen extends BlockEntityBaseWidget<TesseractBlockEntity>
     @Override
     protected boolean mouseScrolled(int mouseX, int mouseY, double scrollAmount, boolean hasBeenHandled, TesseractBlockEntity entity){
         if(!hasBeenHandled){
-            if(TesseractChannelManager.CLIENT.getChannels(type).size() > MAX_DISPLAYED_CHANNELS){
+            int channelCount = this.getDisplayedChannels().size();
+            if(channelCount > MAX_DISPLAYED_CHANNELS){
                 this.scrollProgress += scrollAmount;
                 int scrolled = (int)this.scrollProgress;
                 this.scrollProgress -= scrolled;
                 this.scrollOffset = Math.max(this.scrollOffset - scrolled, 0);
-                this.scrollOffset = Math.min(this.scrollOffset, TesseractChannelManager.CLIENT.getChannels(type).size() - MAX_DISPLAYED_CHANNELS);
+                this.scrollOffset = Math.min(this.scrollOffset, channelCount - MAX_DISPLAYED_CHANNELS);
             }else
                 this.scrollOffset = 0;
         }
