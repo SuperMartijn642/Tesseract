@@ -39,7 +39,7 @@ public class TesseractLanguageGenerator extends LanguageGenerator {
         this.translation("gui.tesseract.remove", "Remove");
         this.translation("gui.tesseract.remove.shift", "Hold shift to remove another player's channel");
         this.translation("gui.tesseract.add", "Create");
-        this.translation("gui.tesseract.search", "Search...");
+        this.translation("gui.tesseract.search", "Search");
         this.translation("gui.tesseract.search.clear", "Clear search");
         this.translation("gui.tesseract.search.empty", "No matches");
         this.translation("gui.tesseract.transfer.send", "SEND ONLY");
